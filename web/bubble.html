@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="bubble.css">
+</head>
+<body>
+  <div class="bubble">
+    <div class="header">
+      <span class="word" id="wordText">Đang tải...</span>
+      <button class="close" id="closeBtn">×</button>
+    </div>
+    <div class="phonetic" id="phoneticText"></div>
+    <div class="section-title">most common</div>
+    <div class="card">
+      <span id="translationText"></span>
+      <button class="add">+ Add</button>
+    </div>
+    <div class="card muted">
+      <span>AI Translate</span>
+      <span class="toggle">off</span>
+    </div>
+  </div>
+
+  <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+  <script src="bubble.js" defer></script>
+</body>
+</html>
