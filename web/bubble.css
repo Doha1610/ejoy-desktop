@@ -22,7 +22,8 @@ body {
 .header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  gap: 8px;
   cursor: move;
   user-select: none;
 }
@@ -31,6 +32,22 @@ body {
   font-size: 22px;
   font-weight: 700;
   color: #111;
+  flex: 1;
+  min-width: 0;
+
+  /* Mặc định: 1 dòng, cắt bằng dấu ... */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+/* Khi người dùng nhấn vào để xem đầy đủ */
+.word.expanded {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  word-break: break-word;
 }
 
 .close {
@@ -39,6 +56,9 @@ body {
   font-size: 20px;
   color: #999;
   cursor: pointer;
+  flex-shrink: 0; /* Không cho nút × bị co lại hoặc kéo giãn */
+  line-height: 1;
+  padding-top: 4px;
 }
 
 .close:hover {
@@ -50,6 +70,9 @@ body {
   color: #888;
   font-size: 13px;
   min-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .section-title {
@@ -68,6 +91,13 @@ body {
   justify-content: space-between;
   align-items: center;
   font-size: 15px;
+  gap: 8px;
+}
+
+.card > span:first-child {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
 }
 
 .card.muted {
@@ -82,6 +112,7 @@ body {
   padding: 6px 10px;
   font-size: 13px;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .toggle {
@@ -89,4 +120,5 @@ body {
   border-radius: 10px;
   padding: 2px 8px;
   font-size: 11px;
+  flex-shrink: 0;
 }
