@@ -5,7 +5,6 @@ import keyboard
 
 
 def _get_clipboard_text() -> str:
-    """Đọc văn bản hiện tại trong clipboard (nếu có)."""
     try:
         win32clipboard.OpenClipboard()
         if win32clipboard.IsClipboardFormatAvailable(win32con.CF_UNICODETEXT):
@@ -22,7 +21,6 @@ def _get_clipboard_text() -> str:
 
 
 def _set_clipboard_text(text: str):
-    """Ghi văn bản vào clipboard."""
     try:
         win32clipboard.OpenClipboard()
         win32clipboard.EmptyClipboard()
@@ -37,33 +35,27 @@ def _set_clipboard_text(text: str):
 
 
 def get_selected_text() -> str:
-    """
-    Lấy văn bản đang được bôi đen ở bất kỳ ứng dụng nào.
-    Cách làm:
-      1. Lưu clipboard cũ.
-      2. Xóa clipboard (hoặc ghi dấu hiệu) để tránh nhầm với dữ liệu cũ.
-      3. Mô phỏng Ctrl+C.
-      4. Chờ 50-100ms cho ứng dụng đích copy.
-      5. Đọc clipboard mới.
-      6. Khôi phục clipboard cũ.
-    """
     old_clipboard = _get_clipboard_text()
 
-    # Xóa tạm clipboard để biết Ctrl+C có tạo dữ liệu mới hay không
-    _set_clipboard_text("")
-
-    # Mô phỏng Ctrl+C
-    keyboard.send("ctrl+c")
-
-    # Chờ một chút để ứng dụng đích kịp ghi vào clipboard
-    time.sleep(0.08)
-
-    selected = _get_clipboard_text()
-
-    # Khôi phục clipboard cũ
-    if old_clipboard:
-        _set_clipboard_text(old_clipboard)
-    else:
+    try:
         _set_clipboard_text("")
+        keyboard.send("ctrl+c")
+        # Chờ ngắn, bọc try/except để không bị KeyboardInterrupt làm chết app
+        try:
+            time.sleep(0.08)
+        except KeyboardInterrupt:
+            pass
+        selected = _get_clipboard_text()
+    except Exception as e:
+        print(f"[clipboard] Lỗi lấy văn bản: {e}")
+        selected = ""
+    finally:
+        try:
+            if old_clipboard:
+                _set_clipboard_text(old_clipboard)
+            else:
+                _set_clipboard_text("")
+        except Exception:
+            pass
 
     return selected.strip()

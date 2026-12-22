@@ -1,10 +1,9 @@
-import threading
 from pynput import mouse
 from PyQt6.QtCore import QObject, pyqtSignal
 
 
 class SelectionListener(QObject):
-    selection_started = pyqtSignal()
+    selection_started = pyqtSignal(int, int)  # truyền kèm tọa độ click
     selection_made = pyqtSignal(int, int)
 
     def __init__(self):
@@ -28,7 +27,7 @@ class SelectionListener(QObject):
         if pressed:
             self._start_x = x
             self._start_y = y
-            self.selection_started.emit()
+            self.selection_started.emit(x, y)
         else:
             if self._start_x is None or self._start_y is None:
                 return
@@ -37,7 +36,6 @@ class SelectionListener(QObject):
             dy = abs(y - self._start_y)
 
             if dx > 5 or dy > 5:
-                # Trả về tọa độ chuột lúc thả (end)
                 self.selection_made.emit(x, y)
 
             self._start_x = None
