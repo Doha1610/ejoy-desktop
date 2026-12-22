@@ -1,36 +1,45 @@
 document.addEventListener("DOMContentLoaded", () => {
   const closeBtn = document.getElementById("closeBtn");
-  const header = document.querySelector(".header");
   const wordText = document.getElementById("wordText");
+  const bubble = document.querySelector(".bubble");
 
   // Nhấn vào từ gốc để mở rộng / thu gọn nếu văn bản quá dài
   if (wordText) {
     wordText.addEventListener("click", (e) => {
-      e.stopPropagation(); // tránh kích hoạt kéo cửa sổ khi chỉ muốn xem chữ
+      e.stopPropagation();
       wordText.classList.toggle("expanded");
     });
   }
 
-  if (!closeBtn || !header) return;
+  if (!closeBtn || !bubble) return;
   if (typeof qt === "undefined" || !qt.webChannelTransport) return;
 
   new QWebChannel(qt.webChannelTransport, function (channel) {
     const bridge = channel.objects.bridge;
 
-    closeBtn.addEventListener("click", () => {
+    closeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
       if (bridge && bridge.closeBubble) {
         bridge.closeBubble();
       }
     });
 
-    // Kéo cửa sổ (chỉ kéo khi nhấn vào header, không phải vào chữ đang expanded)
     let dragging = false;
     let startX = 0;
     let startY = 0;
 
-    header.addEventListener("mousedown", (e) => {
+    bubble.addEventListener("mousedown", (e) => {
       if (e.button !== 0) return;
-      if (e.target === wordText) return; // nhấn vào chữ để toggle, không kéo
+
+      // Không kéo nếu click vào nút, hoặc đang bôi đen chữ trong nội dung
+      if (
+        e.target.closest("button") ||
+        e.target === wordText ||
+        window.getSelection().toString().length > 0
+      ) {
+        return;
+      }
+
       dragging = true;
       startX = e.screenX;
       startY = e.screenY;
@@ -64,7 +73,7 @@ window.updateBubbleData = function (data) {
 
   if (wordEl) {
     wordEl.textContent = data.word || "";
-    wordEl.classList.remove("expanded"); // reset trạng thái thu gọn mỗi lần có dữ liệu mới
+    wordEl.classList.remove("expanded");
   }
   if (phoneticEl) phoneticEl.textContent = data.phonetic || "";
   if (translationEl) translationEl.textContent = data.translation || "";

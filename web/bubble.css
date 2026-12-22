@@ -17,6 +17,14 @@ body {
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
   padding: 16px;
   border: 1px solid #e8e8e8;
+  cursor: move;
+  user-select: none;
+}
+
+/* Khi chọn chữ trong nội dung, vẫn cho phép bôi đen */
+.card > span:first-child {
+  user-select: text;
+  cursor: text;
 }
 
 .header {
@@ -25,7 +33,6 @@ body {
   align-items: flex-start;
   gap: 8px;
   cursor: move;
-  user-select: none;
 }
 
 .word {
@@ -56,7 +63,7 @@ body {
   font-size: 20px;
   color: #999;
   cursor: pointer;
-  flex-shrink: 0; /* Không cho nút × bị co lại hoặc kéo giãn */
+  flex-shrink: 0;
   line-height: 1;
   padding-top: 4px;
 }
@@ -66,17 +73,20 @@ body {
 }
 
 .phonetic {
-  margin-top: 6px;
+  margin-top: 4px;
   color: #888;
   font-size: 13px;
-  min-height: 18px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.phonetic:empty {
+  display: none;
+}
+
 .section-title {
-  margin-top: 14px;
+  margin-top: 10px;
   color: #f5a623;
   font-weight: 600;
   font-size: 14px;
