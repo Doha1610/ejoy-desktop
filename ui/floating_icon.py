@@ -1,5 +1,19 @@
-from PyQt6.QtCore import Qt, pyqtSignal
+import os
+from PyQt6.QtCore import Qt, pyqtSignal, QTimer
+from PyQt6.QtGui import QPixmap
 from PyQt6.QtWidgets import QWidget, QLabel, QVBoxLayout
+
+
+class ClickableLabel(QLabel):
+    clicked = pyqtSignal()
+
+    def mousePressEvent(self, event):
+        print("[ICON] ClickableLabel mousePressEvent", flush=True)
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.clicked.emit()
+            event.accept()
+        else:
+            super().mousePressEvent(event)
 
 
 class FloatingIcon(QWidget):
@@ -13,36 +27,43 @@ class FloatingIcon(QWidget):
             | Qt.WindowType.Tool
         )
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-
-        self.setFixedSize(32, 32)
+        self.setFixedSize(28, 28)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
 
-        self.label = QLabel("A", self)
+        icon_path = os.path.abspath("assets/icon.png")
+        pixmap = QPixmap(icon_path)
+        if not pixmap.isNull():
+            pixmap = pixmap.scaled(
+                24, 24,
+                Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation
+            )
+            print(f"[ICON] Đã load ảnh: {icon_path}", flush=True)
+        else:
+            print(f"[ICON] LỖI: Không tìm thấy ảnh: {icon_path}", flush=True)
+
+        self.label = ClickableLabel(self)
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.label.setPixmap(pixmap)
         self.label.setStyleSheet("""
             QLabel {
-                background-color: #1e90ff;
-                color: white;
-                font-weight: bold;
-                font-size: 16px;
-                border-radius: 16px;
-                border: 2px solid white;
-            }
-            QLabel:hover {
-                background-color: #0066cc;
+                background-color: rgba(30, 144, 255, 0.35);
+                border: 1px solid red;
+                border-radius: 14px;
             }
         """)
         layout.addWidget(self.label)
+        self.label.clicked.connect(self._on_label_clicked)
+
+    def _on_label_clicked(self):
+        print("[ICON] _on_label_clicked -> emit clicked", flush=True)
+        self.clicked.emit()
+        QTimer.singleShot(80, self.hide)
 
     def show_at(self, x: int, y: int):
-        """Hiển thị icon tại tọa độ (x, y) trên màn hình."""
+        print(f"[ICON] show_at {x}, {y}", flush=True)
         self.move(x, y)
         self.show()
         self.raise_()
-
-    def mousePressEvent(self, event):
-        if event.button() == Qt.MouseButton.LeftButton:
-            self.clicked.emit()
-            self.hide()
