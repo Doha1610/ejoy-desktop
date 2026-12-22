@@ -1,0 +1,92 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: transparent;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.bubble {
+  width: 360px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  padding: 16px;
+  border: 1px solid #e8e8e8;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: move;
+  user-select: none;
+}
+
+.word {
+  font-size: 22px;
+  font-weight: 700;
+  color: #111;
+}
+
+.close {
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  color: #999;
+  cursor: pointer;
+}
+
+.close:hover {
+  color: #333;
+}
+
+.phonetic {
+  margin-top: 6px;
+  color: #888;
+  font-size: 13px;
+  min-height: 18px;
+}
+
+.section-title {
+  margin-top: 14px;
+  color: #f5a623;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.card {
+  margin-top: 8px;
+  background: #e9e9e9;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+}
+
+.card.muted {
+  color: #777;
+}
+
+.add {
+  background: #1e90ff;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.toggle {
+  background: #ccc;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 11px;
+}
