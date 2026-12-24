@@ -4,6 +4,7 @@ from PyQt6.QtCore import Qt, QUrl, QObject, pyqtSlot
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWebChannel import QWebChannel
 from PyQt6.QtWidgets import QWidget, QVBoxLayout
+from PyQt6.QtGui import QGuiApplication
 
 
 class Bridge(QObject):
@@ -40,6 +41,7 @@ class TranslationBubble(QWidget):
 
         self._is_loaded = False
         self._pending_data = None
+        self._visible_on_screen = False
 
         self.view = QWebEngineView(self)
         self.view.page().setBackgroundColor(Qt.GlobalColor.transparent)
@@ -59,8 +61,9 @@ class TranslationBubble(QWidget):
         layout.addWidget(self.view)
         self.resize(380, 420)
 
-        # Ẩn cửa sổ đúng cách, không đẩy ra -10000
-        self.hide()
+        # Khởi tạo WebEngine ngầm nhưng đẩy ra ngoài màn hình
+        self.move(-5000, -5000)
+        self.show()
 
     def _on_load_finished(self, ok: bool):
         print(f"[BUBBLE] loadFinished ok={ok}", flush=True)
@@ -86,11 +89,31 @@ class TranslationBubble(QWidget):
             self._pending_data = data
 
     def hide_bubble(self):
-        self.hide()
+        self._visible_on_screen = False
+        self.move(-5000, -5000)
 
     def show_at(self, x: int, y: int):
+        """Hiện bong bóng gần tọa độ x, y và tự né mép màn hình"""
+        screen = QGuiApplication.primaryScreen()
+        geo = screen.availableGeometry()
+        w, h = self.width(), self.height()
+
+        # Né mép phải và mép dưới
+        if x + w > geo.right():
+            x = geo.right() - w - 8
+        if y + h > geo.bottom():
+            y = geo.bottom() - h - 8
+        if x < geo.left():
+            x = geo.left() + 8
+        if y < geo.top():
+            y = geo.top() + 8
+
         print(f"[BUBBLE] show_at {x}, {y}", flush=True)
+        self._visible_on_screen = True
         self.move(x, y)
         self.show()
         self.raise_()
         self.activateWindow()
+
+    def is_shown_on_screen(self) -> bool:
+        return self._visible_on_screen
