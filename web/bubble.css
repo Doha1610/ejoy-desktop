@@ -4,14 +4,16 @@
   padding: 0;
 }
 
-body {
+html, body {
   background: transparent;
   font-family: "Segoe UI", system-ui, sans-serif;
   overflow: hidden;
+  height: 100%;
 }
 
 .bubble {
   width: 360px;
+  max-height: 420px;
   background: #ffffff;
   border-radius: 16px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
@@ -19,12 +21,16 @@ body {
   border: 1px solid #e8e8e8;
   cursor: move;
   user-select: none;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Khi chọn chữ trong nội dung, vẫn cho phép bôi đen */
-.card > span:first-child {
-  user-select: text;
-  cursor: text;
+/* Vùng có thể cuộn: từ phonetic trở xuống */
+.scroll-area {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  padding-right: 4px;
 }
 
 .header {
@@ -33,6 +39,7 @@ body {
   align-items: flex-start;
   gap: 8px;
   cursor: move;
+  flex-shrink: 0;
 }
 
 .word {
@@ -41,15 +48,12 @@ body {
   color: #111;
   flex: 1;
   min-width: 0;
-
-  /* Mặc định: 1 dòng, cắt bằng dấu ... */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
 }
 
-/* Khi người dùng nhấn vào để xem đầy đủ */
 .word.expanded {
   white-space: normal;
   overflow: visible;
@@ -68,9 +72,7 @@ body {
   padding-top: 4px;
 }
 
-.close:hover {
-  color: #333;
-}
+.close:hover { color: #333; }
 
 .phonetic {
   margin-top: 4px;
@@ -81,15 +83,14 @@ body {
   text-overflow: ellipsis;
 }
 
-.phonetic:empty {
-  display: none;
-}
+.phonetic:empty { display: none; }
 
 .section-title {
   margin-top: 10px;
   color: #f5a623;
   font-weight: 600;
   font-size: 14px;
+  flex-shrink: 0;
 }
 
 .card {
@@ -99,7 +100,7 @@ body {
   padding: 12px;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   font-size: 15px;
   gap: 8px;
 }
@@ -108,10 +109,13 @@ body {
   flex: 1;
   min-width: 0;
   word-break: break-word;
+  user-select: text;
+  cursor: text;
 }
 
 .card.muted {
   color: #777;
+  flex-shrink: 0;
 }
 
 .add {
@@ -123,6 +127,7 @@ body {
   font-size: 13px;
   cursor: pointer;
   flex-shrink: 0;
+  align-self: flex-start;
 }
 
 .toggle {
@@ -131,4 +136,16 @@ body {
   padding: 2px 8px;
   font-size: 11px;
   flex-shrink: 0;
+}
+
+/* Thanh cuộn mảnh */
+.scroll-area::-webkit-scrollbar {
+  width: 6px;
+}
+.scroll-area::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+.scroll-area::-webkit-scrollbar-thumb:hover {
+  background: #999;
 }
