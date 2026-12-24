@@ -3,8 +3,9 @@ from PyQt6.QtCore import QObject, pyqtSignal
 
 
 class SelectionListener(QObject):
-    selection_started = pyqtSignal(int, int)  # truyền kèm tọa độ click
+    selection_started = pyqtSignal(int, int)
     selection_made = pyqtSignal(int, int)
+    click_single = pyqtSignal(int, int)
 
     def __init__(self):
         super().__init__()
@@ -37,6 +38,8 @@ class SelectionListener(QObject):
 
             if dx > 5 or dy > 5:
                 self.selection_made.emit(x, y)
+            else:
+                self.click_single.emit(x, y)
 
             self._start_x = None
             self._start_y = None

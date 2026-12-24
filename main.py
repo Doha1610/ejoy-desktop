@@ -20,13 +20,12 @@ icon = FloatingIcon()
 
 selected_text_holder = {"text": ""}
 is_handling = {"flag": False}
+icon_pos_holder = {"x": 0, "y": 0}
 
 
 def is_click_on_icon(cx: int, cy: int) -> bool:
-    """Kiểm tra tọa độ chuột (pixel vật lý) có nằm trong vùng icon (pixel logic Qt) không"""
     if not icon.isVisible():
         return False
-    # Đổi tọa độ Qt của icon sang pixel vật lý để so với pynput
     ix = int(icon.x() * dpr)
     iy = int(icon.y() * dpr)
     iw = int(icon.width() * dpr)
@@ -36,10 +35,18 @@ def is_click_on_icon(cx: int, cy: int) -> bool:
 
 def on_selection_started(x: int, y: int):
     if is_click_on_icon(x, y):
-        # Click vào icon -> không ẩn icon, để Qt xử lý
         return
     if is_handling["flag"]:
         return
+
+    if bubble.is_shown_on_screen():
+        bx = int(bubble.x() * dpr)
+        by = int(bubble.y() * dpr)
+        bw = int(bubble.width() * dpr)
+        bh = int(bubble.height() * dpr)
+        if not (bx <= x <= bx + bw and by <= y <= by + bh):
+            bubble.hide_bubble()
+
     icon.hide()
 
 
@@ -48,6 +55,12 @@ def on_selection_made(x: int, y: int):
         is_handling["flag"] = False
         return
     QTimer.singleShot(50, lambda: _handle_selection(x, y))
+
+
+def on_click_single(x: int, y: int):
+    # Click đơn ra ngoài -> ẩn icon
+    if not is_click_on_icon(x, y):
+        icon.hide()
 
 
 def _handle_selection(x: int, y: int):
@@ -59,11 +72,12 @@ def _handle_selection(x: int, y: int):
     selected_text_holder["text"] = text
     qx = int(x / dpr) if dpr != 1.0 else x
     qy = int(y / dpr) if dpr != 1.0 else y
+    icon_pos_holder["x"] = qx
+    icon_pos_holder["y"] = qy
     icon.show_at(qx + 4, qy + 10)
 
 
 def on_icon_clicked():
-    print("[EVENT] >>> on_icon_clicked <<<", flush=True)
     is_handling["flag"] = True
     icon.hide()
 
@@ -71,7 +85,9 @@ def on_icon_clicked():
     if not text:
         return
 
-    bubble.show_at(400, 300)
+    bx = icon_pos_holder["x"] + 16
+    by = icon_pos_holder["y"] + 16
+    bubble.show_at(bx, by)
 
     def do_translate():
         translated = translate(text)
@@ -83,6 +99,7 @@ def on_icon_clicked():
 listener = SelectionListener()
 listener.selection_started.connect(on_selection_started)
 listener.selection_made.connect(on_selection_made)
+listener.click_single.connect(on_click_single)
 listener.start()
 
 icon.clicked.connect(on_icon_clicked)
